@@ -28,7 +28,7 @@
         "@xso/utils": "^0.1.0"
     },
     "devDependencies": {
-        "vite": "^7.0.6"
+        "vite": "^8.4.6"
     },
     "files": [
         "dist",
