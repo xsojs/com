@@ -1,6 +1,10 @@
+import Ref from "./Ref";
 import {ensureObject, isObject} from "@xso/utils";
 
 function propsDefined(com, newProps) {
+    if (com instanceof Ref) {
+        com = com.get();
+    }
     ensureObject(`Component Props`, com);
     let props = null;
     for (const key of Object.keys(com)) {
