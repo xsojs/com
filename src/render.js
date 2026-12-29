@@ -30,7 +30,8 @@ function render(dom, defView, com, html = false, xmlns) {
                     let subCom = store.getComponent(key);
                     if (subCom) {
                         subCom = subCom.clone();
-                        subCom.parent = dom;
+                        subCom.parent = com;
+                        subCom.parentNode = dom;
                         subCom.render(props);
                         if (com) {
                             com.appendChildComponent(subCom);

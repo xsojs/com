@@ -14,7 +14,7 @@ function com(func) {
 
 com.create = (dom, component, props) => {
     ensureComponent(component);
-    component.parent = dom;
+    component.parentNode = dom;
     component.render(props);
 };
 

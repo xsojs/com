@@ -23,6 +23,7 @@ class Component {
     #children = { elements: [], components: [] };
     #changes = new Changes();
     parent = null;
+    parentNode = null;
     #renderTimeout = null;
     constructor(func, errorStack) {
         if (!isFunction(func) || func.toString().indexOf('function') != 0) {
@@ -49,6 +50,13 @@ class Component {
         return this.#func.name;
     }
 
+    props() {
+        if (this.#props) {
+            return this.#props.val
+        }
+        return null;
+    }
+
     clone() {
         const com = new Component(this.#func, this.#errorStack);
         return com;
@@ -73,13 +81,13 @@ class Component {
 
     #unmountChildrenElements() {
         if (this.#children.elements.length > 0) {
-            parent = this.#children.elements[0].parentNode;
-            if (parent == null) {
+            const parentNode = this.#children.elements[0].parentNode;
+            if (parentNode == null) {
                 return;
             }
             for (const child of this.#children.elements) {
-                if (parent.contains(child)) {
-                    parent.removeChild(child);
+                if (parentNode.contains(child)) {
+                    parentNode.removeChild(child);
                 }
             }
         }
@@ -167,12 +175,12 @@ class Component {
         if (!view || view.length == 0) {
             view = [{span: {style: {display: 'none'}}}]
         }
-        let parent = null;
+        let parentNode = null;
         if (this.#updating) {
-            parent = this.#children.elements[0].parentNode;
+            parentNode = this.#children.elements[0].parentNode;
         }
         if (this.#onPreRender) {
-            this.#onPreRender.bind(this)([...this.#children.elements], parent || this.parent);
+            this.#onPreRender.bind(this)([...this.#children.elements], parentNode || this.parentNode);
         }
         const fragment = document.createDocumentFragment();
         const oldComponents = this.#children.components;
@@ -184,15 +192,15 @@ class Component {
                 elements.push(child);
             }
             if (this.#children.elements.length === 0) {
-                this.parent.appendChild(fragment);
+                this.parentNode.appendChild(fragment);
             } else {
-                parent.insertBefore(fragment, this.#children.elements[0]);
+                parentNode.insertBefore(fragment, this.#children.elements[0]);
                 for (const child of oldComponents) {
                     child.unmount();
                 }
                 for (const child of this.#children.elements) {
-                    if (parent.contains(child)) {
-                        parent.removeChild(child);
+                    if (parentNode.contains(child)) {
+                        parentNode.removeChild(child);
                     }
                 }
             }
@@ -201,12 +209,12 @@ class Component {
             for (const child of fragment.children) {
                 this.#children.elements.push(child);
             }
-            this.parent.appendChild(fragment);
+            this.parentNode.appendChild(fragment);
         }
         this.#updating = null;
         if (this.#onPostRender) {
             window.setTimeout(() => {
-                this.#onPostRender.bind(this)([...this.#children.elements], parent || this.parent);
+                this.#onPostRender.bind(this)([...this.#children.elements], parentNode || this.parentNode);
             }, 0);
         }
         if (this.#initialized == false) {
